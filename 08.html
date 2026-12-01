@@ -276,7 +276,7 @@ print("末端旋转:", ee_pose.rotation)</code></pre>
 
         <p>注意这里有一个非常重要的函数调用——<code>pin.updateFramePlacements(model, data)</code>。这是很多新手都会忘记的一步。<code>forwardKinematics</code> 只计算关节变换，而 <code>updateFramePlacements</code> 根据URDF中定义的相对位姿来填充所有frame（包括末端执行器、传感器安装座等）的绝对位姿。</p>
 
-        <p>我曾经亲眼见过一个项目，工程师花了两天时间查Bug，发现末端位姿明明看起来在动但就是不对——最后发现就是忘了调用 <code>updateFramePlacements</code>。这一点在官方文档中写得不够显眼，但我们在实际使用中必须形成肌肉记忆：<strong>每次调用forwardKinematics之后，紧跟updateFramePlacements</strong>。</p>
+        <p>一个常见而隐蔽的坑（教学示意）：末端位姿明明看起来在动但就是不对，排查了很久才发现只是忘了调用 <code>updateFramePlacements</code>。这一点在官方文档中写得不够显眼，但我们必须形成肌肉记忆：<strong>每次调用forwardKinematics之后，紧跟updateFramePlacements</strong>。</p>
 
         <div class="highlight">
             <p><strong>最佳实践</strong>：在调试FK时，始终将Pinocchio的输出与手动DH计算的输出对比。如果两者不一致，大概率是你的DH参数定义有误，或者Pinocchio的frame索引搞错了。利用 <code>model.frames</code> 打印所有frame名称，确保你选中了正确的末端frame。</p>
