@@ -82,7 +82,7 @@
 
         <p>再往下是<strong>向量空间（Vector Space）</strong>的概念。机器人末端在三维空间中的所有可能位置构成一个 <math class="math-inline" aria-label="三维实向量空间 R 三次方"><msup><mi>ℝ</mi><mn>3</mn></msup></math> 空间，所有可能的姿态构成 <math class="math-inline" aria-label="特殊正交群 SO(3)"><mrow><mi>SO</mi><mo>(</mo><mn>3</mn><mo>)</mo></mrow></math> 群（三维旋转群）。这些集合之所以被称为"空间"，是因为它们满足一些公理——加法和数乘封闭、存在零向量和逆向量等等。你不需要死记这些公理，只需要记住一句话：<strong>凡是可以做"加法"和"数乘"的东西，都可以看作向量</strong>。</p>
 
-        <p>这里分享一个我当年踩过的坑。在做机械臂的轨迹插值时，我需要计算两个姿态之间的"中间姿态"。我当时想当然地对两个旋转矩阵做了线性插值 <math class="math-inline" aria-label="旋转矩阵的线性插值"><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo>)</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><mi>t</mi><msub><mi>R</mi><mn>2</mn></msub></mrow></math>，结果发现插出来的矩阵根本不是旋转矩阵（它的行列式不等于1）。后来才意识到旋转矩阵不构成向量空间——它们构成的是李群 <math class="math-inline" aria-label="特殊正交群 SO(3)"><mrow><mi>SO</mi><mo>(</mo><mn>3</mn><mo>)</mo></mrow></math>，加法不封闭，需要用特殊方法插值（比如Slerp，我们第5章会讲）。这个教训告诉我：<strong>时刻留意你操作的对象属于什么空间</strong>。</p>
+        <p>这里分享一个常见的坑。设想你在做机械臂的轨迹插值（教学示意）：需要计算两个姿态之间的"中间姿态"。若想当然地对两个旋转矩阵做线性插值 <math class="math-inline" aria-label="旋转矩阵的线性插值"><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo>)</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><mi>t</mi><msub><mi>R</mi><mn>2</mn></msub></mrow></math>，结果会发现插出来的矩阵根本不是旋转矩阵（它的行列式不等于1）。这时才意识到旋转矩阵不构成向量空间——它们构成的是李群 <math class="math-inline" aria-label="特殊正交群 SO(3)"><mrow><mi>SO</mi><mo>(</mo><mn>3</mn><mo>)</mo></mrow></math>，加法不封闭，需要用特殊方法插值（比如Slerp，我们第5章会讲）。这个教训告诉我们：<strong>时刻留意你操作的对象属于什么空间</strong>。</p>
 
         <h2>2.2 矩阵与线性变换</h2>
 
@@ -173,7 +173,7 @@ T_base_to_end = T_base_to_j1 @ T_j1_to_j2 @ T_j2_to_j3 @ T_j3_to_j4 @ T_j4_to_j5
 
         <p><strong>第三，点云配准中的ICP算法</strong>。在Iterative Closest Point算法中，求解两组点云之间的最优旋转可以用 <math class="math-inline" aria-label="H 等于 p i 乘 q i 转置的求和"><mrow><mi>H</mi><mo>=</mo><mo>∑</mo><msub><mi>p</mi><mi>i</mi></msub><msubsup><mi>q</mi><mi>i</mi><mi>T</mi></msubsup></mrow></math> 的SVD来实现：<math class="math-inline" aria-label="旋转矩阵 R 等于 V 乘 U 转置"><mrow><mi>R</mi><mo>=</mo><mi>V</mi><msup><mi>U</mi><mi>T</mi></msup></mrow></math>。这个解法优美、稳定、一阶最优。</p>
 
-        <p>我曾在一个移动机器人项目中遇到过这样的问题：AGV的激光定位在通过狭窄通道时会突然跳变数米。排查了两个月，最终发现是ICP配准中的SVD求解时，当点云近似共面（比如通道两侧的墙壁平行），最小奇异值变得非常小，导致配准解不稳定。解决方案是在SVD中加入阻尼项（类似Levenberg-Marquardt的思路），人为地限定了最小奇异值的下限。这个教训价值两个月的时间和大量熬夜——所以当你听到"SVD很稳定"时，记得加上一句"在非退化条件下"。</p>
+        <p>设想一个移动机器人场景（教学示意）：AGV 的激光定位在通过狭窄通道时可能突然跳变数米。原因往往在 ICP 配准中的 SVD 求解——当点云近似共面（比如通道两侧的墙壁平行），最小奇异值变得非常小，配准解就不稳定。一种常见解法是在 SVD 中加入阻尼项（类似 Levenberg-Marquardt 的思路），人为地限定最小奇异值的下限。所以当你听到"SVD 很稳定"时，记得加上一句"在非退化条件下"。</p>
 
         <h2>2.5 线性代数概念与机器人应用对照</h2>
 
